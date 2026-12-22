@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NaijaNotes: ask your English notes in your own language</title>
+<meta name="description" content="Open a PDF or text file and ask about it in Yorùbá, Hausa, Igbo, Pidgin or English. NaijaNotes shows the line that answers you, with its page, or says it is not there. Your file stays on your device.">
+<meta name="theme-color" content="#F1F5F7">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net; connect-src 'self' data: blob: https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; worker-src 'self' blob:; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23005A4E'/%3E%3Cpath d='M7 12h18M7 18h11' stroke='%23fff' stroke-width='2.5'/%3E%3Cpath d='M7 23c4-2 7 1.5 11-.5' stroke='%239FE3D0' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/Andika-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="name">NaijaNotes</p>
+    <h1>Ask your English notes in <span class="pen">your own language</span></h1>
+    <p class="intro">Open a PDF or text file and ask about it in Yorùbá, Hausa, Igbo, Pidgin or English. You get the exact line that answers you, with its page number. If the answer is not in the file, you are told so.</p>
+  </header>
+
+  <div class="desk">
+    <section aria-labelledby="h-file" class="file">
+      <h2 id="h-file">Your notes</h2>
+      <label class="drop" id="drop"><input type="file" id="file" accept=".pdf,.txt,application/pdf,text/plain" multiple>
+        <span class="btn2">Choose files</span><span class="hint">PDF or TXT, or drop them here</span></label>
+      <p><button type="button" class="link" id="sample">Try it with sample notes on the water cycle</button></p>
+      <p id="picked" class="picked" hidden></p>
+      <div id="start" hidden>
+        <button type="button" class="btn" id="read">Read my notes</button>
+        <p class="hint" id="cost">The first time, this downloads about 300 MB of language models, so Wi-Fi is best. After that they stay in this browser.</p>
+      </div>
+      <div id="progress" hidden><label for="bar" id="barlabel">Getting ready</label><progress id="bar" max="1" value="0"></progress></div>
+      <p id="fileerr" class="err" role="alert" hidden></p>
+      <div id="about-file" hidden>
+        <h3>What it covers</h3><p id="kw"></p>
+        <h3>Key lines</h3><ul id="sum"></ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-ask" class="ask">
+      <h2 id="h-ask">Your question</h2>
+      <form id="form">
+        <fieldset><legend>I am asking in</legend><div class="langs" id="langs"></div></fieldset>
+        <label for="q">Question</label>
+        <textarea id="q" rows="2" autocomplete="off" disabled></textarea>
+        <button class="btn" id="go" disabled>Find the answer</button>
+        <p class="hint" id="wait">Open your notes first.</p>
+      </form>
+      <div id="tries" hidden><h3>Questions to try on the sample</h3><ul id="trylist"></ul></div>
+      <div id="answer" aria-live="polite"></div>
+    </section>
+  </div>
+
+  <section class="how" aria-labelledby="h-how">
+    <h2 id="h-how">How far to trust it</h2>
+    <p>NaijaNotes does not write answers. It searches your file by meaning and by matching words, then a second model reads the best passages and scores how well each one answers your question. A low score means you are told the answer is not there.</p>
+    <p>It still makes mistakes. It can miss an answer that is in the file, or pick a line that is close but wrong, so read the quote before you rely on it. <span id="measured"></span></p>
+    <p>Scanned pages do not work, because they are pictures and not text. Files are read inside your browser and are never uploaded.</p>
+  </section>
+</main>
+<footer><p>Built by <a href="https://ayoadeiyiade.vercel.app">Ayoade Victor Iyiade</a> for a group NLP capstone at Babcock University. Models: multilingual-e5-small and multilingual-reranker-small.</p></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
