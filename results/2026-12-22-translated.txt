@@ -1,0 +1,17 @@
+eval.html?n=40, translation on (NLLB-200 distilled 600M), scored on the translation as the app does.
+356 passages, 120 questions. "absent" = refused when the right passage was removed.
+
+First half (60)
+hau  top8 100%  first 100%  [0.5] right 85% wrong  0% absent 95%  [0.1] right 90% wrong  0% absent 95%
+ibo  top8  90%  first  75%  [0.5] right 70% wrong 10% absent 90%  [0.1] right 70% wrong 10% absent 65%
+yor  top8  90%  first  75%  [0.5] right 60% wrong  5% absent 90%  [0.1] right 65% wrong  5% absent 85%
+all  top8  93%  first  83%  [0.5] right 72% wrong  5% absent 92%  [0.1] right 75% wrong  5% absent 82%
+
+Second half (60), the same questions as the held-out half in 2026-12-22-scores.txt
+hau  top8  90%  first  90%  [0.5] right 65% wrong  5% absent 95%  [0.1] right 90% wrong  5% absent 75%
+ibo  top8 100%  first  85%  [0.5] right 75% wrong  5% absent 90%  [0.1] right 80% wrong 15% absent 65%
+yor  top8  95%  first  80%  [0.5] right 60% wrong  5% absent 90%  [0.1] right 75% wrong 10% absent 80%
+all  top8  95%  first  85%  [0.5] right 67% wrong  5% absent 92%  [0.1] right 82% wrong 10% absent 73%
+
+Taking the higher of the original and translated scores was also tried. It showed about as many right
+passages but refused less when the answer was absent (85% and 58% in the second half), so it is not used.

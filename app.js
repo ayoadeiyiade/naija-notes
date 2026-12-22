@@ -2,9 +2,9 @@ import { passages } from './core.js';
 const $ = id => document.getElementById(id);
 // Verdict lines need a check by a fluent speaker of each language (see README).
 const LANG = {
-  yo: { name: 'Yorùbá', yes: 'Ó wà nínú àwọn ìwé rẹ', no: 'Kò sí nínú àwọn ìwé rẹ', maybe: 'Ó ṣeé ṣe kó jẹ́ èyí', tries: ['Kí ló ń fa òjò?', 'Báwo ni àgbẹ̀ ṣe lè dáàbò bo ilẹ̀ rẹ̀?'] },
-  ha: { name: 'Hausa', yes: 'Yana cikin takardunku', no: 'Babu shi a cikin takardunku', maybe: 'Wataƙila wannan ne', tries: ['Me ke haddasa zaizayar ƙasa?', 'Yaya girgije ke samuwa?'] },
-  ig: { name: 'Igbo', yes: 'Ọ dị n’akwụkwọ gị', no: 'Ọ dịghị n’akwụkwọ gị', maybe: 'O nwere ike ịbụ nke a', tries: ['Gịnị na-akpata mbuze?', 'Kedu ka igwe ojii si etolite?'] },
+  yo: { name: 'Yorùbá', yes: 'Ó wà nínú àwọn ìwé rẹ', no: 'Kò sí nínú àwọn ìwé rẹ', maybe: 'Ó ṣeé ṣe kó jẹ́ èyí', tries: ['Báwo ni ìkùukùu ṣe ń dá?', 'Báwo ni àgbẹ̀ ṣe lè dáàbò bo ilẹ̀ rẹ̀?'] },
+  ha: { name: 'Hausa', yes: 'Yana cikin takardunku', no: 'Babu shi a cikin takardunku', maybe: 'Wataƙila wannan ne', tries: ['Yaya girgije ke samuwa?', 'Ta yaya manomi zai kare ƙasarsa?'] },
+  ig: { name: 'Igbo', yes: 'Ọ dị n’akwụkwọ gị', no: 'Ọ dịghị n’akwụkwọ gị', maybe: 'O nwere ike ịbụ nke a', tries: ['Kedu ka igwe ojii si etolite?', 'Kedu ka onye ọrụ ugbo ga-esi chebe ala ya?'] },
   pcm: { name: 'Pidgin', yes: 'E dey inside your notes', no: 'E no dey inside your notes', maybe: 'E fit be this one', tries: ['Wetin dey make rain fall?', 'Why flood dey happen for city after heavy rain?'] },
   en: { name: 'English', yes: 'It is in your notes', no: 'It is not in your notes', maybe: 'It may be this line', tries: ['Why does clay hold water on the surface?', 'Who discovered penicillin?'] },
 };

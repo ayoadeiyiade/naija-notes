@@ -1,4 +1,4 @@
-// Sets the refusal threshold on half of the sampled questions and reports the other half.
+// Measures the app with translation on, at both cut-offs, on each half of the sampled questions.
 // Questions come from AfriQA's train and dev files only; its test questions are kept for the paper.
 import { load, embed, check, Notes, toEnglish, SURE, MAYBE } from './models.js';
 const S = s => postMessage({ s }), R = 'https://raw.githubusercontent.com/masakhane-io/afriqa/main/data/gold_passages/';

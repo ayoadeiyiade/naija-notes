@@ -16,7 +16,7 @@ test('fusion ignores keyword ranks when nothing matched', () => { assert.deepEqu
 test('keywords are content words', () => { const k = keywords([...new Set(passages(pages, 'n').flatMap(p => p.sents))]); assert.ok(k.length >= 5); assert.ok(!k.some(x => /^(the|and|this)$/i.test(x))); console.log(k); });
 test('summary quotes real sentences in order', () => { const ps = passages(pages, 'n'), v = ps.map((_, i) => Float32Array.from([Math.cos(i), Math.sin(i)])), s = summary(ps, v); assert.ok(s.length); s.forEach(x => assert.ok(pages[x.page - 1].replace(/\s+/g, ' ').includes(x.text))); });
 test('Pidgin questions turn into rough English', () => {
-  assert.equal(fromPidgin('Wetin dey make rain fall?'), 'What causes rain fall?');
+  assert.equal(fromPidgin('Wetin dey make rain fall?'), 'What makes rain fall?');
   assert.equal(fromPidgin('How cloud dey take form?'), 'How does cloud form?');
   assert.equal(fromPidgin('Why flood dey happen for city after heavy rain?'), 'Why flood happen for city after heavy rain?');
 });

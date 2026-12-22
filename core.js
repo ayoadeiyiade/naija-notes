@@ -76,7 +76,7 @@ export function fuse(lists, k = 60) {
 }
 
 // Pidgin has no open translator, so common words are swapped for English ones. Rough, but the search only needs the sense.
-const PIDGIN = [[/\bwetin (dey )?(make|cause|bring)\b/g, 'what causes'], [/\bwetin be\b/g, 'what is'], [/\bwetin\b/g, 'what'], [/\bhow (you|person|pesin|we|dem) go take\b/g, 'how to'], [/\bhow (.+?) (dey|de) take\b/g, 'how does $1'], [/\bwho be\b/g, 'who is'], [/\bwhich (kain|kind)\b/g, 'what kind of'],
+const PIDGIN = [[/\bwetin (?:dey )?(make|cause|bring)\b/g, 'what $1s'], [/\bwetin be\b/g, 'what is'], [/\bwetin\b/g, 'what'], [/\bhow (you|person|pesin|we|dem) go take\b/g, 'how to'], [/\bhow (.+?) (dey|de) take\b/g, 'how does $1'], [/\bwho be\b/g, 'who is'], [/\bwhich (kain|kind)\b/g, 'what kind of'],
   [/\bwey\b/g, 'that'], [/\bfit\b/g, 'can'], [/\bno (dey|de|be)\b/g, 'is not'], [/\b(dey|de)\b/g, ''], [/\bna\b/g, 'is'], [/\bpikin(s|dem)?\b/g, 'child'], [/\bpesin\b/g, 'person'], [/\bdem\b/g, 'they'], [/\bdi\b/g, 'the'], [/\bdis\b/g, 'this'], [/\bdat\b/g, 'that'], [/\bfor inside\b/g, 'in'], [/\bsabi\b/g, 'know'], [/\bcomot\b/g, 'leave'], [/\bchop\b/g, 'eat'], [/\bwaka\b/g, 'move'], [/\bgrow grow\b/g, 'grow'], [/\bplenty\b/g, 'many'], [/\babi\b/g, 'or'], [/\bsef\b/g, '']];
 export function fromPidgin(q) {
   let s = q.toLowerCase(); for (const [a, b] of PIDGIN) s = s.replace(a, b);
