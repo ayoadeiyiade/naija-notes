@@ -47,3 +47,4 @@ details .quote{font-size:1.125rem;animation:none}
 .how{margin-top:var(--s7)}footer{padding-top:var(--s5);padding-bottom:var(--s5);color:var(--muted);font-size:.9375rem}
 @keyframes in{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.opt{display:flex!important;gap:var(--s2);align-items:flex-start;font-weight:400!important;margin-bottom:var(--s3)!important;min-height:44px;cursor:pointer}.opt[hidden]{display:none!important}.opt input{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:var(--accent)}

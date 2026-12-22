@@ -52,7 +52,7 @@ async function open(files, sample) {
   $('start').hidden = false; $('about-file').hidden = true; $('answer').replaceChildren(); lock();
 }
 function lock() { $('q').disabled = $('go').disabled = !ready || busy; $('wait').hidden = ready; $('wait').textContent = docs.length ? 'Press “Read my notes” first.' : 'Open your notes first.'; document.querySelectorAll('#trylist button').forEach(b => { b.disabled = !ready || busy; }); }
-function tries() { $('tries').hidden = !isSample; $('trylist').replaceChildren(...LANG[lang()].tries.map(t => el('li', {}, el('button', { type: 'button', className: 'link', lang: lang(), textContent: t, onclick: () => { $('q').value = t; ask(); } })))); lock(); }
+function tries() { $('opt').hidden = !['yo', 'ha', 'ig'].includes(lang()); $('tries').hidden = !isSample; $('trylist').replaceChildren(...LANG[lang()].tries.map(t => el('li', {}, el('button', { type: 'button', className: 'link', lang: lang(), textContent: t, onclick: () => { $('q').value = t; ask(); } })))); lock(); }
 
 $('file').onchange = e => { open([...e.target.files]); e.target.value = ''; };
 $('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
@@ -79,7 +79,7 @@ async function ask() {
   const q = $('q').value.trim(); if (!ready || busy) return; if (!q) { $('q').focus(); return; }
   busy = true; lock(); $('go').textContent = 'Looking…'; const L = LANG[lang()], code = lang();
   try {
-    const r = await run({ type: 'ask', q, lang: code }, { translator: ({ a, b }) => { $('go').textContent = a < b ? `Getting the ${L.name} translator, ${Math.round(100 * a / b)}%` : 'Looking…'; } });
+    const r = await run({ type: 'ask', q, lang: code, translate: $('translate').checked }, { translator: ({ a, b }) => { $('go').textContent = a < b ? `Getting the translator, ${Math.round(100 * a / Math.max(b, 9e8))}%` : 'Looking…'; } });
     const v = el('p', { className: 'verdict' + (r.level === 'no' ? ' no' : ''), lang: code, textContent: L[r.level] }), out = [v];
     const note = { yes: 'It is in your notes.', maybe: 'Not sure about this one. Read the line and judge for yourself.', no: 'It is not in your notes, or the app missed it. Rewording the question can help.' }[r.level];
     if (code !== 'en' || r.level !== 'yes') out.push(el('p', { className: 'src', textContent: note }));
@@ -88,7 +88,7 @@ async function ask() {
     if (rest.length) out.push(el('details', {}, el('summary', { textContent: r.level !== 'no' ? 'Other passages that came close' : 'See the closest passages' }), ...rest.flatMap(h => [passage(h), src(h)])));
     $('answer').replaceChildren(...out); $('answer').dataset.score = r.hits[0]?.score ?? '';
     if (r.read) v.after(el('p', { className: 'src', lang: 'en', textContent: `Read as: “${r.read}”${r.level === 'yes' ? '' : ' If that is not what you asked, try other words.'}` }));
-  } catch (e) { console.error(e); $('answer').replaceChildren(el('p', { className: 'err', textContent: 'The search stopped before it finished. Press “Find the answer” to try again.' })); }
+  } catch (e) { console.error(e); $('answer').replaceChildren(el('p', { className: 'err', textContent: $('translate').checked && !$('opt').hidden ? 'The translator could not finish. This device may not have enough memory. Untick it and try again.' : 'The search stopped before it finished. Press “Find the answer” to try again.' })); }
   busy = false; $('go').textContent = 'Find the answer'; lock();
 }
 $('form').onsubmit = e => { e.preventDefault(); ask(); };

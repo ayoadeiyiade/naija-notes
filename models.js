@@ -27,16 +27,16 @@ export async function check(q, texts) {
   const { logits } = await checker(tok(new Array(texts.length).fill(q), { text_pair: texts, padding: true, truncation: true, max_length: 512 }));
   return Array.from(logits.data, x => 1 / (1 + Math.exp(-Number(x))));
 }
-// One small translator per language, fetched the first time that language is used.
-export const TRANSLATE = { yo: 'fintutto/opus-mt-yo-en', ha: 'fintutto/opus-mt-ha-en', ig: 'fintutto/opus-mt-ig-en' };
-const translators = {};
+// NLLB translates questions to English. It is a large download, so it runs only when the visitor asks for it.
+export const TRANSLATOR = 'Xenova/nllb-200-distilled-600M', NLLB = { yo: 'yor_Latn', ha: 'hau_Latn', ig: 'ibo_Latn' };
+let translator;
 export async function toEnglish(q, lang, onprogress = () => {}) {
   if (lang === 'pcm') return fromPidgin(q);
-  if (!TRANSLATE[lang]) return q;
+  if (!NLLB[lang]) return q;
   const seen = {};
-  translators[lang] ??= pipeline('translation', TRANSLATE[lang], { dtype: 'q8', device: 'wasm', progress_callback: p => { if (p.status === 'progress' && p.total) { seen[p.file] = [p.loaded, p.total]; const v = Object.values(seen); onprogress(v.reduce((a, x) => a + x[0], 0), v.reduce((a, x) => a + x[1], 0)); } } });
-  try { const [r] = await (await translators[lang])(q.normalize('NFC'), { max_new_tokens: 80, num_beams: 1 }); return r.translation_text.trim(); }
-  catch (e) { delete translators[lang]; throw e; }
+  translator ??= pipeline('translation', TRANSLATOR, { dtype: 'q8', device: 'wasm', progress_callback: p => { if (p.status === 'progress' && p.total) { seen[p.file] = [p.loaded, p.total]; const v = Object.values(seen); onprogress(v.reduce((a, x) => a + x[0], 0), v.reduce((a, x) => a + x[1], 0)); } } });
+  try { const [r] = await (await translator)(q.normalize('NFC'), { src_lang: NLLB[lang], tgt_lang: 'eng_Latn', max_new_tokens: 80 }); return r.translation_text.trim(); }
+  catch (e) { translator = null; throw e; }
 }
 export class Notes {
   constructor(ps, vecs) { this.ps = ps; this.vecs = vecs; this.bm = new BM25(ps.map(p => p.text)); }
@@ -45,8 +45,8 @@ export class Notes {
     const vs = await embed(qs, 'query');
     return fuse(qs.flatMap((q, n) => [{ scores: Float64Array.from(this.vecs, x => dot(vs[n], x)) }, { scores: this.bm.scores(q), words: true }]));
   }
-  async answer(q, lang, onprogress) {
-    let en = q; try { en = await toEnglish(q, lang, onprogress); } catch (e) { console.warn('translator', e); }
+  async answer(q, lang, translate, onprogress) {
+    const en = lang === 'pcm' || translate ? await toEnglish(q, lang, onprogress) : q;
     const qs = en && en !== q ? [q, en] : [q], ask = qs[qs.length - 1];
     const top = (await this.rank(qs)).slice(0, 8), s = await check(ask, top.map(i => this.ps[i].text));
     const hits = top.map((i, j) => ({ i, score: s[j] })).sort((a, b) => b.score - a.score);
