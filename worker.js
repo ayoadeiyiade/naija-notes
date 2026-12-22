@@ -8,7 +8,7 @@ onmessage = async ({ data: m }) => {
       await load((a, b) => send('download', { a, b }));
       const vecs = await embed(m.ps.map(p => p.text), 'passage', (a, b) => send('reading', { a, b }));
       notes = new Notes(m.ps, vecs);
-      send('done', { keywords: keywords(m.ps.map(p => p.text)), summary: summary(m.ps, vecs) });
+      send('done', { keywords: keywords([...new Set(m.ps.flatMap(p => p.sents))]), summary: summary(m.ps, vecs) });
     } else send('done', await notes.answer(m.q));
   } catch (e) { send('error', { message: String(e?.message || e) }); }
 };

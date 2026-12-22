@@ -93,7 +93,7 @@ export function keywords(texts, n = 10) {
     }
   });
   const rank = [...score].filter(([k, c]) => c > 1 || total < 3)
-    .map(([k, c]) => [k, c * (1 + 1.5 * (k.split(' ').length - 1)) * (1 + Math.log(seenIn.get(k).size))]).sort((a, b) => b[1] - a[1]);
+    .map(([k, c]) => [k, c * (1 + 0.8 * (k.split(' ').length - 1)) * (1 + Math.log(seenIn.get(k).size))]).sort((a, b) => b[1] - a[1]);
   const out = [];
   for (const [k] of rank) {
     if (out.some(o => ` ${o} `.includes(` ${k} `) || ` ${k} `.includes(` ${o} `))) continue;

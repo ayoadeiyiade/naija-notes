@@ -13,5 +13,5 @@ test('a wall of text without full stops is still split', () => { const ps = pass
 test('empty pages give no passages', () => { assert.deepEqual(passages(['', '  \n '], 'n'), []); });
 test('BM25 finds the right page', () => { const ps = passages(pages, 'n'), s = new BM25(ps.map(p => p.text)).scores('What are aquifers?'); assert.equal(ps[s.indexOf(Math.max(...s))].page, 2); });
 test('fusion ignores keyword ranks when nothing matched', () => { assert.deepEqual(fuse([0.1, 0.9, 0.5], new Float64Array(3)), [1, 2, 0]); });
-test('keywords are content words', () => { const k = keywords(passages(pages, 'n').map(p => p.text)); assert.ok(k.length >= 5); assert.ok(!k.some(x => /^(the|and|this)$/i.test(x))); console.log(k); });
+test('keywords are content words', () => { const k = keywords([...new Set(passages(pages, 'n').flatMap(p => p.sents))]); assert.ok(k.length >= 5); assert.ok(!k.some(x => /^(the|and|this)$/i.test(x))); console.log(k); });
 test('summary quotes real sentences in order', () => { const ps = passages(pages, 'n'), v = ps.map((_, i) => Float32Array.from([Math.cos(i), Math.sin(i)])), s = summary(ps, v); assert.ok(s.length); s.forEach(x => assert.ok(pages[x.page - 1].replace(/\s+/g, ' ').includes(x.text))); });
