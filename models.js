@@ -28,10 +28,12 @@ export async function check(q, texts) {
 }
 export class Notes {
   constructor(ps, vecs) { this.ps = ps; this.vecs = vecs; this.bm = new BM25(ps.map(p => p.text)); }
-  async search(q, { k = 8, skip = -1 } = {}) {
+  async rank(q) {
     const [v] = await embed([q], 'query');
-    const d = this.vecs.map(x => dot(v, x)), l = this.bm.scores(q);
-    const top = fuse(d, l).filter(i => i !== skip).slice(0, k), s = await check(q, top.map(i => this.ps[i].text));
+    return fuse(this.vecs.map(x => dot(v, x)), this.bm.scores(q));
+  }
+  async search(q, k = 8) {
+    const top = (await this.rank(q)).slice(0, k), s = await check(q, top.map(i => this.ps[i].text));
     return top.map((i, j) => ({ i, score: s[j] })).sort((a, b) => b.score - a.score);
   }
   async answer(q, threshold = THRESHOLD) {
