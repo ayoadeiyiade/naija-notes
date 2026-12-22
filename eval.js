@@ -1,13 +1,13 @@
 // Sets the refusal threshold on half of the sampled questions and reports the other half.
 // Questions come from AfriQA's train and dev files only; its test questions are kept for the paper.
 import { load, embed, Notes } from './models.js';
-const S = t => { document.getElementById('s').textContent = t; }, R = 'https://raw.githubusercontent.com/masakhane-io/afriqa/main/data/gold_passages/';
-const PER = +(new URLSearchParams(location.search).get('n') || 60);
+const S = s => postMessage({ s }), R = 'https://raw.githubusercontent.com/masakhane-io/afriqa/main/data/gold_passages/';
+const PER = +(new URLSearchParams(self.location.search).get('n') || 60);
 const parse = t => { t = t.replace(/: NaN\b/g, ': null'); // AfriQA writes missing values as NaN
   try { const d = JSON.parse(t); return Array.isArray(d) ? d : [d]; } catch { return t.split('\n').filter(x => x.trim()).map(x => JSON.parse(x)); } };
 let seed = 7; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647, shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-document.getElementById('run').onclick = async e => {
-  e.target.disabled = true; try {
+onmessage = async () => {
+  try {
     S('Loading models'); await load((a, b) => S(`Downloading ${Math.round(a / 1e6)} MB`));
     const pool = new Map(), Q = [];
     for (const [l, sp] of [['hau', ['train', 'dev']], ['ibo', ['train', 'dev']], ['yor', ['train']]]) {
@@ -29,6 +29,6 @@ document.getElementById('run').onclick = async e => {
     for (const k of ['q', 'e']) { txt.push(k === 'q' ? '\nAsked in the language' : '\nSame questions in English'); for (const l of ['hau', 'ibo', 'yor']) txt.push(line(l, H.filter(x => x.k === k && x.l === l))); txt.push(line('all', H.filter(x => x.k === k))); }
     txt.push(`\nembedding ${(1000 * t.length / (t1 - t0)).toFixed(1)} passages/s, ${((performance.now() - t1) / (Q.length * 4)).toFixed(0)} ms per search with check`);
     txt.push('\nRaw: language, version, setting half, gold ranked first, gold in top 8, score with gold present, score with gold removed', out.map(x => [x.l, x.k, +x.dev, +x.right, +x.in8, x.have.toFixed(3), x.none.toFixed(3)].join(',')).join(';'));
-    document.getElementById('out').textContent = txt.join('\n'); S('Finished');
+    postMessage({ out: txt.join('\n') }); S('Finished');
   } catch (err) { S('Stopped: ' + err.message); console.error(err); }
 };
