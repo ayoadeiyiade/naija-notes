@@ -17,8 +17,9 @@ onmessage = async () => {
       if (!pool.has(c)) pool.set(c, pool.size); const l = f.split('/')[0];
       if (f.includes('.test.')) T.push({ l, q: r.question_lang, e: r.question_translated, g: pool.get(c) }); else other.add(r.question_translated.toLowerCase().trim());
     }
-    let docs = [...pool.keys()]; const total = docs.length; if (CUT) docs = docs.slice(0, CUT);
-    const Q = CUT ? T.filter(x => x.g < CUT).slice(0, 40) : T, t0 = performance.now();
+    let docs = [...pool.keys()], Q = T; const total = docs.length;
+    if (CUT) { Q = ['hau', 'ibo', 'yor'].flatMap(l => T.filter(x => x.l === l).slice(0, CUT)); const u = [...new Set(Q.map(x => x.g))]; docs = u.map(i => docs[i]); Q = Q.map(x => ({ ...x, g: u.indexOf(x.g) })); } // small trial run
+    const t0 = performance.now();
     // similar lengths together, so little time goes on padding
     const ord = docs.map((_, i) => i).sort((a, b) => docs[a].length - docs[b].length), ve = await embed(ord.map(i => docs[i]), 'passage', (a, b) => a % 80 === 0 && S(`Passage ${a} of ${b}, ${Math.round((performance.now() - t0) / 1e3)} s`));
     const vecs = []; ord.forEach((i, k) => { vecs[i] = ve[k]; }); const bm = new BM25(docs), A = { pool: total, cores: navigator.hardwareConcurrency, n: [], e: [], g: [], l: [] };
