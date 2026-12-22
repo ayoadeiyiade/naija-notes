@@ -73,7 +73,7 @@ $('read').onclick = async () => {
   } catch (e) { console.error(e); $('start').hidden = false; fail('The models could not start. Check your connection and free space, then press “Read my notes” again.'); }
   $('progress').hidden = true; busy = false; lock(); if (ready) $('q').focus({ preventScroll: true });
 };
-const passage = (h, mark) => el('p', { className: 'quote', lang: 'en' }, ...h.sents.flatMap((s, i) => [i === mark ? el('span', { className: 'pen', textContent: s }) : s, ' ']));
+const passage = (h, mark) => el('p', { className: 'quote', lang: 'en' }, ...h.sents.flatMap((s, i) => [i === mark ? el('span', { className: 'pen', textContent: s }) : s, i < h.sents.length - 1 && !/[.!?:;,]["”’)]?$/.test(s) ? el('br') : ' ']));
 const src = h => el('p', { className: 'src', textContent: `${h.doc}, page ${h.page}` });
 async function ask() {
   const q = $('q').value.trim(); if (!ready || busy) return; if (!q) { $('q').focus(); return; }
