@@ -68,12 +68,19 @@ export class BM25 {
 export const dot = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
 const order = s => Array.from(s.keys()).sort((a, b) => s[b] - s[a]);
 
-// Reciprocal rank fusion. Passages with no word match get nothing from the keyword list.
-export function fuse(dense, lex, k = 60) {
-  const f = new Float64Array(dense.length);
-  order(dense).forEach((i, r) => { f[i] += 1 / (k + r + 1); });
-  order(lex).forEach((i, r) => { if (lex[i] > 0) f[i] += 1 / (k + r + 1); });
+// Reciprocal rank fusion over any number of score lists. Passages with no word match get nothing from a keyword list.
+export function fuse(lists, k = 60) {
+  const f = new Float64Array(lists[0].scores.length);
+  for (const { scores, words } of lists) order(scores).forEach((i, r) => { if (!words || scores[i] > 0) f[i] += 1 / (k + r + 1); });
   return order(f);
+}
+
+// Pidgin has no open translator, so common words are swapped for English ones. Rough, but the search only needs the sense.
+const PIDGIN = [[/\bwetin (dey )?(make|cause|bring)\b/g, 'what causes'], [/\bwetin be\b/g, 'what is'], [/\bwetin\b/g, 'what'], [/\bhow (you|person|pesin|we|dem) go take\b/g, 'how to'], [/\bhow (.+?) (dey|de) take\b/g, 'how does $1'], [/\bwho be\b/g, 'who is'], [/\bwhich (kain|kind)\b/g, 'what kind of'],
+  [/\bwey\b/g, 'that'], [/\bfit\b/g, 'can'], [/\bno (dey|de|be)\b/g, 'is not'], [/\b(dey|de)\b/g, ''], [/\bna\b/g, 'is'], [/\bpikin(s|dem)?\b/g, 'child'], [/\bpesin\b/g, 'person'], [/\bdem\b/g, 'they'], [/\bdi\b/g, 'the'], [/\bdis\b/g, 'this'], [/\bdat\b/g, 'that'], [/\bfor inside\b/g, 'in'], [/\bsabi\b/g, 'know'], [/\bcomot\b/g, 'leave'], [/\bchop\b/g, 'eat'], [/\bwaka\b/g, 'move'], [/\bgrow grow\b/g, 'grow'], [/\bplenty\b/g, 'many'], [/\babi\b/g, 'or'], [/\bsef\b/g, '']];
+export function fromPidgin(q) {
+  let s = q.toLowerCase(); for (const [a, b] of PIDGIN) s = s.replace(a, b);
+  s = s.replace(/\s+/g, ' ').replace(/ ([?.!,])/g, '$1').trim(); return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 export function keywords(texts, n = 10) {

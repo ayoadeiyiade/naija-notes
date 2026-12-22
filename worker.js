@@ -9,6 +9,6 @@ onmessage = async ({ data: m }) => {
       const vecs = await embed(m.ps.map(p => p.text), 'passage', (a, b) => send('reading', { a, b }));
       notes = new Notes(m.ps, vecs);
       send('done', { keywords: keywords([...new Set(m.ps.flatMap(p => p.sents))]), summary: summary(m.ps, vecs) });
-    } else send('done', await notes.answer(m.q));
+    } else send('done', await notes.answer(m.q, m.lang, (a, b) => send('translator', { a, b })));
   } catch (e) { send('error', { message: String(e?.message || e) }); }
 };
