@@ -52,7 +52,7 @@ async function open(files, sample) {
   $('start').hidden = false; $('about-file').hidden = true; $('answer').replaceChildren(); lock();
 }
 function lock() { $('q').disabled = $('go').disabled = !ready || busy; $('wait').hidden = ready; $('wait').textContent = docs.length ? 'Press “Read my notes” first.' : 'Open your notes first.'; document.querySelectorAll('#trylist button').forEach(b => { b.disabled = !ready || busy; }); }
-function tries() { $('opt').hidden = !['yo', 'ha', 'ig'].includes(lang()); $('tries').hidden = !isSample; $('trylist').replaceChildren(...LANG[lang()].tries.map(t => el('li', {}, el('button', { type: 'button', className: 'link', lang: lang(), textContent: t, onclick: () => { $('q').value = t; ask(); } })))); lock(); }
+function tries() { $('opt').hidden = $('tryhint').hidden = !['yo', 'ha', 'ig'].includes(lang()); $('tries').hidden = !isSample; $('trylist').replaceChildren(...LANG[lang()].tries.map(t => el('li', {}, el('button', { type: 'button', className: 'link', lang: lang(), textContent: t, onclick: () => { $('q').value = t; ask(); } })))); lock(); }
 
 $('file').onchange = e => { open([...e.target.files]); e.target.value = ''; };
 $('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
