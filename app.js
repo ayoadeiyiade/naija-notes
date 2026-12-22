@@ -2,11 +2,11 @@ import { passages } from './core.js';
 const $ = id => document.getElementById(id);
 // Verdict lines need a check by a fluent speaker of each language (see README).
 const LANG = {
-  yo: { name: 'Yorùbá', yes: 'Ó wà nínú àwọn ìwé rẹ', no: 'Kò sí nínú àwọn ìwé rẹ', yesEn: 'It is in your notes', noEn: 'It is not in your notes', tries: ['Kí ló ń fa òjò?', 'Báwo ni àgbẹ̀ ṣe lè dáàbò bo ilẹ̀ rẹ̀?'] },
-  ha: { name: 'Hausa', yes: 'Yana cikin takardunku', no: 'Babu shi a cikin takardunku', yesEn: 'It is in your notes', noEn: 'It is not in your notes', tries: ['Me ke haddasa zaizayar ƙasa?', 'Yaya girgije ke samuwa?'] },
-  ig: { name: 'Igbo', yes: 'Ọ dị n’akwụkwọ gị', no: 'Ọ dịghị n’akwụkwọ gị', yesEn: 'It is in your notes', noEn: 'It is not in your notes', tries: ['Gịnị na-akpata mbuze?', 'Kedu ka igwe ojii si etolite?'] },
-  pcm: { name: 'Pidgin', yes: 'E dey inside your notes', no: 'E no dey inside your notes', tries: ['Wetin dey make rain fall?', 'Why flood dey happen for city after heavy rain?'] },
-  en: { name: 'English', yes: 'It is in your notes', no: 'It is not in your notes', tries: ['Why does clay hold water on the surface?', 'Who discovered penicillin?'] },
+  yo: { name: 'Yorùbá', yes: 'Ó wà nínú àwọn ìwé rẹ', no: 'Kò sí nínú àwọn ìwé rẹ', maybe: 'Ó ṣeé ṣe kó jẹ́ èyí', tries: ['Kí ló ń fa òjò?', 'Báwo ni àgbẹ̀ ṣe lè dáàbò bo ilẹ̀ rẹ̀?'] },
+  ha: { name: 'Hausa', yes: 'Yana cikin takardunku', no: 'Babu shi a cikin takardunku', maybe: 'Wataƙila wannan ne', tries: ['Me ke haddasa zaizayar ƙasa?', 'Yaya girgije ke samuwa?'] },
+  ig: { name: 'Igbo', yes: 'Ọ dị n’akwụkwọ gị', no: 'Ọ dịghị n’akwụkwọ gị', maybe: 'O nwere ike ịbụ nke a', tries: ['Gịnị na-akpata mbuze?', 'Kedu ka igwe ojii si etolite?'] },
+  pcm: { name: 'Pidgin', yes: 'E dey inside your notes', no: 'E no dey inside your notes', maybe: 'E fit be this one', tries: ['Wetin dey make rain fall?', 'Why flood dey happen for city after heavy rain?'] },
+  en: { name: 'English', yes: 'It is in your notes', no: 'It is not in your notes', maybe: 'It may be this line', tries: ['Why does clay hold water on the surface?', 'Who discovered penicillin?'] },
 };
 let docs = [], isSample = false, ready = false, busy = false, seq = 0;
 const jobs = new Map();
@@ -80,11 +80,12 @@ async function ask() {
   busy = true; lock(); $('go').textContent = 'Looking…'; const L = LANG[lang()], code = lang();
   try {
     const r = await run({ type: 'ask', q });
-    const v = el('p', { className: 'verdict' + (r.found ? '' : ' no'), lang: code, textContent: r.found ? L.yes : L.no }), out = [v];
-    if (L.yesEn) out.push(el('p', { className: 'src', textContent: r.found ? L.yesEn : L.noEn }));
-    if (r.found) out.push(passage(r.hits[0], r.mark), src(r.hits[0]));
-    const rest = r.found ? r.hits.slice(1) : r.hits;
-    if (rest.length) out.push(el('details', {}, el('summary', { textContent: r.found ? 'Other passages that came close' : 'See the closest passages' }), ...rest.flatMap(h => [passage(h), src(h)])));
+    const v = el('p', { className: 'verdict' + (r.level === 'no' ? ' no' : ''), lang: code, textContent: L[r.level] }), out = [v];
+    const note = { yes: 'It is in your notes.', maybe: 'Not sure about this one. Read the line and judge for yourself.', no: 'It is not in your notes, or the app missed it. Rewording the question can help.' }[r.level];
+    if (code !== 'en' || r.level !== 'yes') out.push(el('p', { className: 'src', textContent: note }));
+    if (r.level !== 'no') out.push(passage(r.hits[0], r.mark), src(r.hits[0]));
+    const rest = r.level !== 'no' ? r.hits.slice(1) : r.hits;
+    if (rest.length) out.push(el('details', {}, el('summary', { textContent: r.level !== 'no' ? 'Other passages that came close' : 'See the closest passages' }), ...rest.flatMap(h => [passage(h), src(h)])));
     $('answer').replaceChildren(...out); $('answer').dataset.score = r.hits[0]?.score ?? '';
   } catch (e) { console.error(e); $('answer').replaceChildren(el('p', { className: 'err', textContent: 'The search stopped before it finished. Press “Find the answer” to try again.' })); }
   busy = false; $('go').textContent = 'Find the answer'; lock();
