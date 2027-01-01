@@ -18,12 +18,14 @@ Nothing is generated: every answer is a quote from the file. The topic list and 
 
 22 December 2026, `eval.html?n=40`: 120 questions from AfriQA's train and dev files (40 each in Hausa, Igbo and Yorùbá) and their English translations, 356 passages. The tables cover the second half of the sample, 60 questions.
 
-| Right passage ranked first | Translation off | Translation on |
+| Right passage ranked first, held-out half | Translation off | Translation on |
 |---|---|---|
-| Hausa (20) | 55% | 90% |
-| Igbo (20) | 80% | 85% |
-| Yorùbá (20) | 60% | 80% |
-| All three (60) | 65% | 85% |
+| Hausa (20) | 55% (34 to 74) | 90% (70 to 97) |
+| Igbo (20) | 80% (58 to 92) | 85% (64 to 95) |
+| Yorùbá (20) | 60% (39 to 78) | 80% (58 to 92) |
+| All three (60) | 65% (52 to 76) | 85% (74 to 92) |
+
+Brackets are 95% Wilson intervals. With 20 questions per language they are wide, so the language rows cannot be ranked against each other; the all-three row is the one to read. `node report.js` recomputes this table from the raw files in `results/`, and `npm test` checks that it still matches.
 
 The right passage was in the top eight for 80% with translation off and 95% with it on. The same 60 questions asked in English ranked first 92% of the time.
 
@@ -54,6 +56,7 @@ The answer lines and sample questions in Yorùbá, Hausa, Igbo and Pidgin still 
 ```
 npm start     # http://localhost:8000
 npm test      # needs Node 20 or later
+node report.js  # results table with confidence intervals
 ```
 
 There is no build step. The site is the repository folder.
